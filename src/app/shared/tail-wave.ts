@@ -3,7 +3,7 @@ import { Directive, ElementRef, OnDestroy, inject } from '@angular/core';
 /** Durada de l'ona (s). */
 const DURATION = 1.2;
 /** Gir màxim de la punta (graus). */
-const AMPLITUDE = 9;
+const AMPLITUDE = 12;
 /** Retard de la punta respecte de la base (radiants d'ona): més = més ondulat. */
 const LAG = 2.4;
 /** Punt des d'on gira la cua: el rínxol de la J (en unitats del viewBox del logo). */
@@ -12,10 +12,31 @@ const PIVOT = [125, 1010];
 const REACH = 220;
 
 type Cmd = { c: 'M' | 'L' | 'C' | 'Z'; p: number[] };
+/** Gir (radiants) de cada punt (x, y) de la cua. */
+type Pose = (x: number, y: number) => number;
+
+/** Temps (s) que triga a esvair-se la postura vella quan es torna a clicar a mitja ona. */
+const RESTART_S = 0.3;
 
 const smooth = (a: number, b: number, v: number): number => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
+};
+
+/**
+ * Gir de cada punt de l'ona en el moment t (segons des del clic). L'ona arrenca des de zero
+ * i s'apaga fins a zero: no salta en començar i acaba al lloc de sortida.
+ */
+const waveAt = (t: number, sign: number): Pose => {
+  const k = Math.min(1, t / DURATION);
+  const fade = smooth(0, 0.2, k) * (1 - k) ** 2;
+  const phase = k * Math.PI * 2 * 2;
+  return (x, y) => {
+    const w = weight(x, y);
+    if (!w) return 0;
+    const s = Math.min(1, Math.hypot(x - PIVOT[0], y - PIVOT[1]) / REACH);
+    return sign * ((AMPLITUDE * Math.PI) / 180) * fade * s * w * Math.sin(phase - s * LAG);
+  };
 };
 
 /**
@@ -127,9 +148,24 @@ export class TailWave implements OnDestroy {
   private paths: { el: SVGPathElement; d: string; cmds: Cmd[]; anchors: (number[] | null)[] }[] = [];
   private raf = 0;
   private start = 0;
+  /** Postura de quan s'ha tornat a clicar a mitja ona; null si no n'hi ha. */
+  private carry: Pose | null = null;
+  /** Cap on va primer la punta: 1 = amunt (un sol clic), -1 = avall (clic a mitja ona). */
+  private sign = 1;
 
   play(): void {
-    if (this.raf || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (this.raf) {
+      // Ja s'està movent: la postura d'ara es guarda i s'esvaeix mentre l'ona nova arrenca,
+      // així torna a començar sense cap salt.
+      this.carry = this.poseAt((performance.now() - this.start) / 1000);
+      this.start = performance.now();
+      // Clic a mitja ona: la punta baixa primer, així clicant sense parar es queda a baix.
+      this.sign = -1;
+      return;
+    }
+    // Un sol clic: la punta puja primer i després fa l'ona.
+    this.sign = 1;
     if (!this.paths.length) {
       const read = (el: SVGPathElement) => {
         const d = el.getAttribute('d') ?? '';
@@ -178,28 +214,34 @@ export class TailWave implements OnDestroy {
     cancelAnimationFrame(this.raf);
   }
 
+  /**
+   * Gir de cada punt en el moment t: l'ona d'ara més la postura que hi havia
+   * en tornar a clicar ("carry"), que s'esvaeix en RESTART_S segons.
+   */
+  private poseAt(t: number): Pose {
+    const wave = waveAt(t, this.sign);
+    const carry = this.carry;
+    const keep = 1 - smooth(0, RESTART_S, t);
+    if (!carry || keep <= 0) return wave;
+    return (x, y) => wave(x, y) + carry(x, y) * keep;
+  }
+
   private readonly frame = (now: number): void => {
     const t = (now - this.start) / 1000;
+    if (t >= RESTART_S) this.carry = null;
     if (t >= DURATION) {
       for (const p of this.paths) p.el.setAttribute('d', p.d);
       this.raf = 0;
       return;
     }
-    // L'ona arrenca des de zero i s'apaga fins a zero: no salta en començar
-    // i acaba al lloc de sortida.
-    const k = t / DURATION;
-    const ramp = smooth(0, 0.2, k);
-    const fade = ramp * (1 - k) ** 2;
-    const phase = (t / DURATION) * Math.PI * 2 * 2;
+    const pose = this.poseAt(t);
 
-    /** Desplaçament del punt (x, y) de la cua en aquest moment. */
+    /** Desplaçament del punt (x, y) de la cua en aquest moment: gira al voltant del rínxol. */
     const shift = (x: number, y: number): number[] => {
-      const w = weight(x, y);
-      if (!w) return [0, 0];
+      const a = pose(x, y);
+      if (!a) return [0, 0];
       const dx = x - PIVOT[0];
       const dy = y - PIVOT[1];
-      const s = Math.min(1, Math.hypot(dx, dy) / REACH);
-      const a = ((AMPLITUDE * Math.PI) / 180) * fade * s * w * Math.sin(phase - s * LAG);
       return [dx * Math.cos(a) - dy * Math.sin(a) - dx, dx * Math.sin(a) + dy * Math.cos(a) - dy];
     };
 

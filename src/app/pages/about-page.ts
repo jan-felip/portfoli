@@ -5,11 +5,12 @@ import { About } from '../sections/about';
 import { AboutHero } from '../sections/about-hero';
 import { Companies } from '../sections/companies';
 import { Spacer } from '../sections/spacer';
+import { TextRoll } from '../shared/text-roll';
 import { TimelineStory, TimelineStorySource } from '../sections/timeline-story';
 
 @Component({
   selector: 'app-about-page',
-  imports: [AboutHero, About, Companies, Spacer, TimelineStory, RouterLink],
+  imports: [AboutHero, About, Companies, Spacer, TimelineStory, RouterLink, TextRoll],
   template: `
     <app-about-hero />
     <app-spacer />
@@ -22,7 +23,7 @@ import { TimelineStory, TimelineStorySource } from '../sections/timeline-story';
         <div class="region-timeline__head">
           <h2 class="region-timeline__title">Trajectòria</h2>
           <a class="block-panel__more" routerLink="/curriculum">
-            Currículum complet <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <app-text-roll text="Currículum complet" /> <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </a>
         </div>
         <!-- Prova: història amb scroll. La versió d'arrossegar és <app-timeline>. -->

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Project } from '../data/profile';
 import { Carousel3d } from '../shared/carousel-3d';
 import { InView } from '../shared/in-view';
+import { TextRoll } from '../shared/text-roll';
 import { ProjectCard } from './project-card';
 
 /**
@@ -12,7 +13,7 @@ import { ProjectCard } from './project-card';
  */
 @Component({
   selector: 'app-projects',
-  imports: [ProjectCard, InView, RouterLink, Carousel3d],
+  imports: [ProjectCard, InView, RouterLink, Carousel3d, TextRoll],
   host: { class: 'region region-content', '[class.region-content--bare]': 'carousel()' },
   template: `
     <div class="region-content__inner">
@@ -22,7 +23,7 @@ import { ProjectCard } from './project-card';
           <h2 class="block-panel__title" [id]="panelId() + '-title'">{{ heading() }}</h2>
           @if (moreLink(); as link) {
             <a class="block-panel__more" [routerLink]="link">
-              Veure tots <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              <app-text-roll text="Veure tots" /> <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
           } @else {
             <span class="block-panel__count">{{ items().length }} {{ countLabel() }}</span>

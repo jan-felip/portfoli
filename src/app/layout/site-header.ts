@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PROFILE } from '../data/profile';
+import { TextRoll } from '../shared/text-roll';
 import { ThemeSwitch } from '../shared/theme-switch';
 
 /** Píxels que cal baixar o pujar seguits (per sota de la capçalera) perquè s'amagui o torni. */
@@ -8,7 +9,7 @@ const SCROLL_DELTA = 6;
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, ThemeSwitch],
+  imports: [RouterLink, RouterLinkActive, ThemeSwitch, TextRoll],
   host: { class: 'region region-header', role: 'banner' },
   template: `
     <div class="region-header__inner">
@@ -24,7 +25,7 @@ const SCROLL_DELTA = 6;
             routerLinkActive="is-active"
             [routerLinkActiveOptions]="{ exact: true }"
             ariaCurrentWhenActive="page"
-          >{{ item.label }}</a>
+          ><app-text-roll [text]="item.label" /></a>
         }
       </nav>
 
@@ -32,7 +33,7 @@ const SCROLL_DELTA = 6;
         <app-theme-switch />
         <a class="block block-actions" [href]="'mailto:' + profile.email">
           <i class="bi bi-envelope" aria-hidden="true"></i>
-          <span>Contacte</span>
+          <app-text-roll text="Contacte" />
         </a>
       </div>
     </div>

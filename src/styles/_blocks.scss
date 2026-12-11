@@ -43,6 +43,8 @@
   display: block;
   width: 62px;
   height: 38px;
+  // Durant l'ona, la punta de la cua surt del quadre del logo: que es vegi sencera.
+  overflow: visible;
 }
 
 .block-brand__mark {

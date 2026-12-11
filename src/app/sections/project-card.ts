@@ -14,7 +14,7 @@ import { Project } from '../data/profile';
           <span class="card-project__brand-name">{{ b.name }}</span>
         </div>
       } @else if (p.image) {
-        <img class="card-project__image" [src]="p.image" [alt]="p.title" loading="lazy" />
+        <img class="card-project__image" [src]="p.image" [alt]="p.title" loading="lazy" decoding="async" />
       } @else {
         <i class="card-project__icon bi" [class]="'bi-' + p.icon" aria-hidden="true"></i>
       }

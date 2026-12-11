@@ -30,6 +30,13 @@ const CLEAR = 1.02;
 /** Quant s'enfosqueix una targeta quan la del davant la tapa del tot (0 = gens). */
 const DIM = 0.5;
 
+type StyleKey = 'filter' | 'transform' | 'opacity' | 'zIndex' | 'pointerEvents';
+
+/** Canvia una propietat només si el valor és diferent. */
+const set = (s: CSSStyleDeclaration, key: StyleKey, value: string): void => {
+  if (s[key] !== value) s[key] = value;
+};
+
 /**
  * Carrusel 3D estil "coverflow", replicat del portfoli d'Alex Aiguadé
  * (component propi seu, sense llibreria: CSS 3D + requestAnimationFrame).
@@ -109,6 +116,9 @@ export class Carousel3d {
   private justDragged = false;
   private buttonTimer?: ReturnType<typeof setTimeout>;
   private wheelTimer?: ReturnType<typeof setTimeout>;
+  private scrollTimer?: ReturnType<typeof setTimeout>;
+  /** La pàgina s'ha mogut fa menys de 150 ms. */
+  private scrolling = false;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -128,7 +138,7 @@ export class Carousel3d {
       const io = new IntersectionObserver(([e]) => {
         this.visible = e.isIntersecting;
         this.kick();
-      }, { rootMargin: '10% 0px' });
+      }, { rootMargin: '60% 0px' });
       io.observe(stage);
 
       // Lliscar en lateral amb dos dits al ratolí tàctil (trackpad) o la roda horitzontal.
@@ -140,9 +150,20 @@ export class Carousel3d {
       const onVisibility = () => this.kick();
       document.addEventListener('visibilitychange', onVisibility);
 
+      // Mentre la pàgina fa scroll, el carrusel passa per sota del cursor sense aturar-se:
+      // només s'atura quan, ja quiet, es mou el ratolí a sobre (veure onMove).
+      const onScroll = () => {
+        this.scrolling = true;
+        clearTimeout(this.scrollTimer);
+        this.scrollTimer = setTimeout(() => (this.scrolling = false), 150);
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+
       destroyRef.onDestroy(() => {
         resize.disconnect();
         io.disconnect();
+        removeEventListener('scroll', onScroll);
+        clearTimeout(this.scrollTimer);
         document.removeEventListener('visibilitychange', onVisibility);
         cancelAnimationFrame(this.raf);
         clearTimeout(this.buttonTimer);
@@ -172,9 +193,21 @@ export class Carousel3d {
     }
   }
 
+  /** En treure el cursor de sobre, el carrusel torna a girar sol. */
   protected onHover(e: PointerEvent, over: boolean): void {
-    if (e.pointerType !== 'mouse' || this.drag?.active) return;
-    this.hold('mouse', over);
+    if (over || e.pointerType !== 'mouse' || this.drag?.active) return;
+    this.hold('mouse', false);
+  }
+
+  /**
+   * El ratolí s'ha mogut de debò a sobre (no és el carrusel que li passa per sota fent scroll):
+   * s'atura i la targeta il·luminada (la del davant) s'acaba de centrar.
+   */
+  private onHoverMove(e: PointerEvent): void {
+    if (e.pointerType !== 'mouse' || this.scrolling || this.holds.has('mouse')) return;
+    if (!e.movementX && !e.movementY) return;
+    this.hold('mouse', true);
+    if (!this.anim) this.goTo(Math.round(this.pos), 0.4);
   }
 
   protected onFocusIn(e: FocusEvent): void {
@@ -222,7 +255,8 @@ export class Carousel3d {
 
   protected onMove(e: PointerEvent): void {
     const d = this.drag;
-    if (!d || d.id !== e.pointerId) return;
+    if (!d) return this.onHoverMove(e);
+    if (d.id !== e.pointerId) return;
     const dx = e.clientX - d.x0;
     if (!d.active) {
       if (Math.abs(dx) < 8) return;
@@ -252,11 +286,13 @@ export class Carousel3d {
       const b = recent[recent.length - 1];
       speed = ((b.x - a.x) / Math.max(1, b.t - a.t)) * 1000;
     }
-    this.vel = Math.max(-6, Math.min(6, -speed / this.dragScale()));
+    const vel = Math.max(-6, Math.min(6, -speed / this.dragScale()));
     this.justDragged = true;
     setTimeout(() => (this.justDragged = false), 60);
     delete this.track().nativeElement.dataset['dragging'];
-    if (Math.abs(this.vel) < 0.4) this.goTo(Math.round(this.pos));
+    // En deixar-la anar, la targeta que queda il·luminada (amb una mica d'empenta si
+    // s'ha llençat) passa a ser la del centre i s'hi queda.
+    this.goTo(Math.round(this.pos + vel * 0.35));
     this.hold('drag', false);
   }
 
@@ -270,7 +306,9 @@ export class Carousel3d {
     const target = e.target as HTMLElement;
     const index = this.indexOf(target);
     if (index < 0) return;
-    if (Math.abs(this.offset(index, this.pos)) > 0.1) {
+    // La del davant és la més propera al centre, encara que el gir l'hagi deixat una mica
+    // desplaçada: els seus enllaços sempre s'obren.
+    if (index !== this.front) {
       e.preventDefault();
       e.stopPropagation();
       this.bringToFront(index);
@@ -358,16 +396,20 @@ export class Carousel3d {
         const covered = Math.min(1, Math.max(0, 1 - gap / (this.cardWidth * 0.85)));
         dim = 1 - covered * DIM;
       }
-      piece.style.filter = dim > 0.995 ? '' : `brightness(${dim.toFixed(3)})`;
-
       // Cada peça porta la seva perspectiva i l'escena queda plana: així mana el
       // z-index i les targetes no es travessen entre elles en girar.
-      piece.style.transform =
+      // Només s'escriu el que canvia: tocar el filtre o el z-index sense motiu fa repintar.
+      const s = piece.style;
+      set(s, 'filter', dim > 0.995 ? '' : `brightness(${dim.toFixed(2)})`);
+      set(
+        s,
+        'transform',
         `translate(-50%, -50%) perspective(${this.perspective()}px) translateX(${x.toFixed(1)}px) ` +
-        `translateZ(${z.toFixed(1)}px) rotateY(${rot.toFixed(1)}deg)`;
-      piece.style.opacity = opacity.toFixed(3);
-      piece.style.zIndex = String(Math.round(120 - abs * 20));
-      piece.style.pointerEvents = abs < 0.55 || opacity > 0.3 ? '' : 'none';
+          `translateZ(${z.toFixed(1)}px) rotateY(${rot.toFixed(1)}deg)`,
+      );
+      set(s, 'opacity', opacity.toFixed(3));
+      set(s, 'zIndex', String(Math.round(120 - abs * 20)));
+      set(s, 'pointerEvents', abs < 0.55 || opacity > 0.3 ? '' : 'none');
 
       if (abs < best) {
         best = abs;

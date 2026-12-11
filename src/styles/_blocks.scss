@@ -29,26 +29,29 @@
 }
 
 // Capçalera ----------------------------------------------------------
+// Logo sense requadre; la capçalera (72 px) ja el centra en vertical.
 .block-brand {
-  @include shell(10px);
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  transition: border-color 0.2s ease;
-
-  &:hover {
-    border-color: var(--line-hover);
-  }
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  border-radius: 8px;
 }
 
+// Logo dins la pàgina (SVG en línia): agafa l'accent del tema, taronja en fosc i blau en clar.
+// L'interior de la cua és sempre blanc.
 .block-brand__logo {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 62px;
+  height: 38px;
+}
+
+.block-brand__mark {
+  fill: $color-accent;
+  transition: fill 0.3s ease;
+}
+
+.block-brand__detail {
+  fill: #fff;
 }
 
 .block-nav {

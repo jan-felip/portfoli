@@ -24,7 +24,7 @@ import { Spacer } from '../sections/spacer';
       intro="A Use-It anem rotant projectes. En unes webs he fet força feina i en d’altres hi he donat un cop de mà."
     />
     <app-spacer />
-    <app-projects [items]="collaborations" heading="Col·laboracions" panelId="col-laboracions" countLabel="webs" [carousel]="true" />
+    <app-projects [items]="collaborations" heading="Col·laboracions" panelId="col-laboracions" countLabel="webs" [strips]="true" />
   `,
 })
 export class ProjectsPage {

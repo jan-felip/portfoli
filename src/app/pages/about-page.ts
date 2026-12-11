@@ -5,11 +5,11 @@ import { About } from '../sections/about';
 import { AboutHero } from '../sections/about-hero';
 import { Companies } from '../sections/companies';
 import { Spacer } from '../sections/spacer';
-import { Timeline, TimelineSource } from '../sections/timeline';
+import { TimelineStory, TimelineStorySource } from '../sections/timeline-story';
 
 @Component({
   selector: 'app-about-page',
-  imports: [AboutHero, About, Companies, Spacer, Timeline, RouterLink],
+  imports: [AboutHero, About, Companies, Spacer, TimelineStory, RouterLink],
   template: `
     <app-about-hero />
     <app-spacer />
@@ -25,7 +25,8 @@ import { Timeline, TimelineSource } from '../sections/timeline';
             Currículum complet <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </a>
         </div>
-        <app-timeline [sources]="sources" label="Trajectòria" />
+        <!-- Prova: història amb scroll. La versió d'arrossegar és <app-timeline>. -->
+        <app-timeline-story [sources]="sources" label="Trajectòria" />
       </div>
     </div>
 
@@ -34,7 +35,7 @@ import { Timeline, TimelineSource } from '../sections/timeline';
   `,
 })
 export class AboutPage {
-  protected readonly sources: TimelineSource[] = [
+  protected readonly sources: TimelineStorySource[] = [
     { label: 'Feina', icon: 'briefcase', entries: EXPERIENCE },
     { label: 'Estudis', icon: 'mortarboard', entries: EDUCATION },
   ];

@@ -1,0 +1,404 @@
+@use 'tokens' as *;
+
+// Història amb scroll (app-timeline-story) ------------------------------------
+// La secció és alta i l'escenari s'hi queda enganxat; el JavaScript mou tot segons el scroll.
+.block-tl-story {
+  display: block;
+}
+
+.tl-story {
+  --step-vh: 80;
+  position: relative;
+  height: calc(100svh + (var(--steps, 1) - 1) * var(--step-vh) * 1svh);
+}
+
+.tl-story__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 400px) 1fr;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'info deck'
+    'ruler ruler';
+  height: 100svh;
+  overflow: clip;
+  padding: 72px var(--pad) 16px;
+  box-sizing: border-box;
+
+  @media (max-width: ($bp-md - 1)) {
+    grid-template-columns: 1fr;
+    grid-template-rows: 46svh 1fr auto;
+    grid-template-areas:
+      'deck'
+      'info'
+      'ruler';
+    padding-top: 64px;
+  }
+}
+
+// ---- Any gegant (comptador de xifres) ------------------------------------------
+.tl-story__year {
+  position: absolute;
+  top: 50%;
+  left: 62%;
+  z-index: 0;
+  display: flex;
+  translate: -50% -58%;
+  font-size: clamp(140px, 24vw, 360px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 12%, transparent);
+  pointer-events: none;
+
+  @media (max-width: ($bp-md - 1)) {
+    top: 30%;
+    left: 50%;
+  }
+}
+
+.tl-story__digit {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.tl-story__strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+
+  span {
+    display: block;
+    height: 1em;
+    text-align: center;
+  }
+}
+
+// ---- Targetes -------------------------------------------------------------------
+.tl-story__deck {
+  grid-area: deck;
+  position: relative;
+  z-index: 1;
+  perspective: 1400px;
+}
+
+.tl-story__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(42vw, 520px);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: $radius-lg;
+  background: $bg;
+  will-change: transform, opacity;
+
+  @media (max-width: ($bp-md - 1)) {
+    width: min(78vw, 420px);
+  }
+}
+
+.tl-story__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.tl-story__ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  color: color-mix(in srgb, #{$color-accent} 35%, transparent);
+}
+
+.tl-story__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.tl-story__foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: $text-muted;
+}
+
+.tl-story__logo {
+  max-width: 22px;
+  max-height: 18px;
+  object-fit: contain;
+  filter: var(--logo-filter);
+}
+
+.tl-story__place {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-story__when {
+  font-variant-numeric: tabular-nums;
+  color: $text;
+}
+
+// ---- Text de l'entrada activa -------------------------------------------------------
+.tl-story__info {
+  grid-area: info;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  min-width: 0;
+
+  @media (max-width: ($bp-md - 1)) {
+    align-content: start;
+    gap: 10px;
+  }
+}
+
+.tl-story__kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $text-muted;
+  animation: tl-story-up 0.6s $ease-out both;
+
+  .bi {
+    color: $color-accent;
+  }
+}
+
+.tl-story__period {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.tl-story__live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $color-accent;
+}
+
+.tl-story__title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.28em;
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+// Cada paraula retalla les seves lletres: entren de sota, una darrere l'altra.
+.tl-story__word {
+  display: inline-flex;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+// El retard compta seguit tot el títol: totes les lletres van al mateix ritme.
+.tl-story__char {
+  display: inline-block;
+  animation: tl-story-char 0.6s calc(var(--i, 0) * 22ms) $ease-out both;
+}
+
+.tl-story__sub {
+  font-size: 15px;
+  color: $text-soft;
+  animation: tl-story-up 0.6s 0.15s $ease-out both;
+}
+
+.tl-story__text {
+  font-size: 14px;
+  color: $text-muted;
+  animation: tl-story-up 0.6s 0.22s $ease-out both;
+
+  @media (max-width: ($bp-md - 1)) {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+.tl-story__tasks {
+  display: grid;
+  gap: 6px;
+
+  li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 14px;
+    color: $text-soft;
+    animation: tl-story-up 0.5s calc(0.25s + var(--i, 0) * 50ms) $ease-out both;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 1px;
+      top: 0.6em;
+      width: 5px;
+      height: 5px;
+      background: $color-accent;
+      rotate: 45deg;
+    }
+  }
+
+  @media (max-width: ($bp-md - 1)) {
+    li:nth-child(n + 3) {
+      display: none;
+    }
+  }
+}
+
+.tl-story__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  li {
+    padding: 4px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: $text-soft;
+    animation: tl-story-up 0.5s calc(0.3s + var(--i, 0) * 40ms) $ease-out both;
+  }
+}
+
+.tl-story__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-size: 13px;
+  color: $text-soft;
+  border-bottom: 1px solid var(--line-strong);
+  animation: tl-story-up 0.6s 0.35s $ease-out both;
+
+  &:hover {
+    border-color: $color-accent;
+  }
+}
+
+@keyframes tl-story-char {
+  from {
+    transform: translateY(110%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes tl-story-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// ---- Comptador, regle i indicació ---------------------------------------------------
+.tl-story__count {
+  position: absolute;
+  top: 24px;
+  right: var(--pad);
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: $text;
+  }
+}
+
+.tl-story__ruler {
+  grid-area: ruler;
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+
+.tl-story__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  z-index: 3;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: $bg;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $text-muted;
+  transition:
+    opacity 0.5s ease,
+    translate 0.5s ease;
+
+  .bi {
+    color: $color-accent;
+  }
+
+  &.is-gone {
+    opacity: 0;
+    translate: -50% 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-story__char,
+  .tl-story__kind,
+  .tl-story__sub,
+  .tl-story__text,
+  .tl-story__tasks li,
+  .tl-story__tags li,
+  .tl-story__link {
+    animation: none;
+  }
+}

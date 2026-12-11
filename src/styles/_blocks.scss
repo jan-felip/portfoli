@@ -87,6 +87,143 @@
 
 .block-actions {
   @include pill-button;
+
+  // Al telèfon, Contacte va dins del menú.
+  @media (max-width: ($bp-md - 1)) {
+    display: none;
+  }
+}
+
+// Menú del telèfon ------------------------------------------------------
+.block-menu-toggle {
+  @include shell(999px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: $text;
+  cursor: pointer;
+
+  @media (min-width: $bp-md) {
+    display: none;
+  }
+}
+
+// Les tres ratlles van una sobre l'altra al mig del botó i es mouen des d'allà.
+.block-menu-toggle__bar {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    translate 0.3s $ease-out,
+    rotate 0.3s $ease-out,
+    opacity 0.2s ease;
+
+  &:nth-child(1) {
+    translate: 0 -5px;
+  }
+
+  &:nth-child(3) {
+    translate: 0 5px;
+  }
+
+  // Obrir: primer s'ajunten al mig i després giren (en tancar, al revés).
+  .block-menu-toggle.is-open & {
+    translate: 0 0;
+    transition:
+      translate 0.2s $ease-out,
+      rotate 0.3s 0.15s $ease-out,
+      opacity 0.15s ease;
+  }
+
+  .block-menu-toggle.is-open &:nth-child(1) {
+    rotate: 45deg;
+  }
+
+  .block-menu-toggle.is-open &:nth-child(2) {
+    opacity: 0;
+  }
+
+  .block-menu-toggle.is-open &:nth-child(3) {
+    rotate: -45deg;
+  }
+
+  .block-menu-toggle:not(.is-open) & {
+    transition:
+      rotate 0.2s $ease-out,
+      translate 0.3s 0.15s $ease-out,
+      opacity 0.2s 0.15s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+  }
+}
+
+// Es desplega sota la capçalera, d'un rail a l'altre.
+.block-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  max-width: var(--frame-max);
+  margin-inline: auto;
+  padding: 8px var(--pad) 16px;
+  border-bottom: 1px solid var(--line);
+  background: $bg;
+  opacity: 0;
+  translate: 0 -8px;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    translate 0.35s $ease-out,
+    visibility 0s 0.35s;
+
+  &.is-open {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition:
+      opacity 0.25s ease,
+      translate 0.35s $ease-out;
+  }
+
+  @media (min-width: $bp-md) {
+    display: none;
+  }
+}
+
+.block-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: $text-soft;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .bi {
+    font-size: 16px;
+    color: $text-muted;
+  }
+
+  &.is-active {
+    color: $text;
+
+    .bi {
+      color: $color-accent;
+    }
+  }
 }
 
 // Interruptor de tema (clar / sistema / fosc) ---------------------------

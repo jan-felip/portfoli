@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PROFILE } from '../data/profile';
 import { TextRoll } from '../shared/text-roll';
@@ -46,8 +46,46 @@ const SCROLL_DELTA = 6;
           <i class="bi bi-envelope" aria-hidden="true"></i>
           <app-text-roll text="Contacte" />
         </a>
+        <!-- Botó del menú: només al telèfon. -->
+        <button
+          type="button"
+          class="block block-menu-toggle"
+          aria-controls="menu-mobil"
+          [attr.aria-expanded]="menuOpen()"
+          [attr.aria-label]="menuOpen() ? 'Tanca el menú' : 'Obre el menú'"
+          [class.is-open]="menuOpen()"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          <!-- Tres ratlles que, en obrir, es creuen i fan una X. -->
+          <span class="block-menu-toggle__bar" aria-hidden="true"></span>
+          <span class="block-menu-toggle__bar" aria-hidden="true"></span>
+          <span class="block-menu-toggle__bar" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
+
+    <!-- Menú del telèfon: es desplega sota la capçalera. -->
+    <nav
+      id="menu-mobil"
+      class="block block-menu"
+      [class.is-open]="menuOpen()"
+      [attr.inert]="menuOpen() ? null : ''"
+      aria-label="Menú"
+    >
+      @for (item of nav; track item.path) {
+        <a
+          class="block-menu__item"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          (click)="menuOpen.set(false)"
+        >{{ item.label }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      }
+      <a class="block-menu__item" [href]="'mailto:' + profile.email" (click)="menuOpen.set(false)">
+        Contacte <i class="bi bi-envelope" aria-hidden="true"></i>
+      </a>
+    </nav>
   `,
 })
 export class SiteHeader {
@@ -58,6 +96,9 @@ export class SiteHeader {
     { label: 'Currículum', path: '/curriculum' },
     { label: 'Sobre mi', path: '/sobre-mi' },
   ];
+
+  /** Menú del telèfon obert. */
+  protected readonly menuOpen = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -99,6 +140,8 @@ export class SiteHeader {
       };
 
       const onScroll = () => {
+        // Si fas scroll amb el menú del telèfon obert, es tanca.
+        if (this.menuOpen()) this.menuOpen.set(false);
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(update);
@@ -109,11 +152,20 @@ export class SiteHeader {
         if ((e.target as HTMLElement).closest?.('.region-header')) apply(0, true);
       };
 
+      // Esc tanca el menú del telèfon i torna el focus al botó.
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape' || !this.menuOpen()) return;
+        this.menuOpen.set(false);
+        el.querySelector<HTMLElement>('.block-menu-toggle')?.focus();
+      };
+
       window.addEventListener('scroll', onScroll, { passive: true });
       document.addEventListener('focusin', onFocus);
+      document.addEventListener('keydown', onKey);
       destroyRef.onDestroy(() => {
         window.removeEventListener('scroll', onScroll);
         document.removeEventListener('focusin', onFocus);
+        document.removeEventListener('keydown', onKey);
       });
     });
   }

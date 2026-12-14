@@ -1,0 +1,205 @@
+@use 'tokens' as *;
+
+// Currículum ----------------------------------------------------------------
+// Com un document: el títol de l'apartat a l'esquerra (enganxat) i les entrades a la dreta.
+// Sense icones ni caixes: la jerarquia la fan la mida i el pes del text, i només es fan
+// servir els colors de text del tema, així es llegeix igual en clar i en fosc.
+.block-cv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 48px;
+  padding: 36px var(--pad);
+  border: 1px solid var(--line-strong);
+  border-radius: $radius-lg;
+  background: $bg;
+
+  @media (min-width: $bp-md) {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+.block-cv__side {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  align-self: start;
+
+  @media (min-width: $bp-md) {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.block-cv__title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $text;
+}
+
+.block-cv__count {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: $text-muted;
+}
+
+.block-cv__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-cv__item {
+  display: grid;
+  gap: 4px;
+  max-width: 68ch;
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+// Càrrec a l'esquerra i dates a la dreta, a la mateixa línia.
+.block-cv__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.block-cv__role {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: $text;
+}
+
+.block-cv__period {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: $text-muted;
+  white-space: nowrap;
+}
+
+// "Ara": la feina o els estudis que continuen.
+.block-cv__now {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.block-cv__place {
+  font-size: 15px;
+  color: $text-soft;
+}
+
+.block-cv__text {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: $text-soft;
+}
+
+// Què hi he fet: llista senzilla amb guionets, sense colors.
+.block-cv__tasks {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: $text-soft;
+
+    &::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: $text-muted;
+    }
+  }
+}
+
+.block-cv__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.block-cv__tags {
+  color: $text-muted;
+}
+
+.block-cv__link {
+  color: $text;
+  text-decoration: underline;
+  text-decoration-color: var(--line-hover);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+
+  &:hover {
+    text-decoration-color: $color-accent;
+  }
+}
+
+.block-cv__langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+  font-weight: 500;
+  color: $text;
+}
+
+// Encara les fa servir la cronologia antiga (chronology.ts).
+.block-cv__logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  object-fit: contain;
+  filter: var(--logo-filter);
+}
+
+.block-cv__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.block-cv__chip {
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: $bg;
+  font-size: 13px;
+  color: $text-soft;
+}

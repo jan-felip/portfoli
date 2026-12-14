@@ -26,13 +26,14 @@ import { Spacer } from '../sections/spacer';
       <div class="region-cv__inner">
         <app-cv-timeline [groups]="groups" />
 
-        <section class="block block-cv" aria-labelledby="cv-idiomes" appInView>
-          <h2 class="block-cv__title" id="cv-idiomes">
-            <i class="bi bi-translate" aria-hidden="true"></i>Idiomes
-          </h2>
-          <ul class="block-cv__chips">
+        <section class="block-cv" aria-labelledby="cv-idiomes" appInView>
+          <header class="block-cv__side">
+            <h2 class="block-cv__title" id="cv-idiomes">Idiomes</h2>
+            <span class="block-cv__count">{{ languages.length }}</span>
+          </header>
+          <ul class="block-cv__langs">
             @for (lang of languages; track lang) {
-              <li class="block-cv__chip">{{ lang }}</li>
+              <li>{{ lang }}</li>
             }
           </ul>
         </section>
@@ -44,12 +45,11 @@ export class CurriculumPage {
   protected readonly profile = PROFILE;
   protected readonly languages = LANGUAGES;
   protected readonly groups: CvGroup[] = [
-    { id: 'experiencia', title: 'Experiència', icon: 'briefcase', entries: EXPERIENCE },
-    { id: 'formacio', title: 'Formació', icon: 'mortarboard', entries: EDUCATION },
+    { id: 'experiencia', title: 'Experiència', entries: EXPERIENCE },
+    { id: 'formacio', title: 'Formació', entries: EDUCATION },
     {
       id: 'certificacions',
       title: 'Certificacions',
-      icon: 'patch-check',
       entries: CERTIFICATIONS,
       linkLabel: 'Veure certificat',
     },

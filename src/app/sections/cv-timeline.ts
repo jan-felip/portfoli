@@ -5,15 +5,15 @@ import { InView } from '../shared/in-view';
 export interface CvGroup {
   id: string;
   title: string;
-  icon: string;
   entries: CvEntry[];
   /** Text de l'enllaç de cada entrada (p. ex. "Veure certificat"). */
   linkLabel?: string;
 }
 
 /**
- * Llistes estil LinkedIn: on has treballat o estudiat, quan, i què hi has fet.
- * La fa servir la pàgina de Currículum i la de Sobre mi.
+ * Currículum com un document: el títol de cada apartat a l'esquerra (enganxat en fer scroll)
+ * i les entrades a la dreta. Sense icones: només text, amb una jerarquia clara
+ * (càrrec, lloc i dates; després el que hi has fet). Es llegeix igual en clar i en fosc.
  */
 @Component({
   selector: 'app-cv-timeline',
@@ -21,47 +21,49 @@ export interface CvGroup {
   host: { class: 'cv-timeline' },
   template: `
     @for (group of groups(); track group.id) {
-      <section class="block block-cv" [attr.aria-labelledby]="idPrefix() + group.id" appInView>
-        <h2 class="block-cv__title" [id]="idPrefix() + group.id">
-          <i class="bi" [class]="'bi-' + group.icon" aria-hidden="true"></i>{{ group.title }}
-        </h2>
+      <section class="block-cv" [attr.aria-labelledby]="idPrefix() + group.id" appInView>
+        <header class="block-cv__side">
+          <h2 class="block-cv__title" [id]="idPrefix() + group.id">{{ group.title }}</h2>
+          <span class="block-cv__count">{{ group.entries.length }}</span>
+        </header>
+
         <ol class="block-cv__list">
           @for (entry of group.entries; track $index) {
-            <li class="block-cv__item" [class.is-current]="entry.current">
-              <span class="block-cv__period">{{ entry.period }}</span>
-              <div class="block-cv__content">
-                <div class="block-cv__head">
-                  @if (entry.logo) {
-                    <img class="block-cv__logo" [src]="entry.logo" alt="" loading="lazy" />
+            <li class="block-cv__item">
+              <div class="block-cv__head">
+                <h3 class="block-cv__role">{{ entry.title }}</h3>
+                <span class="block-cv__period">
+                  <!-- "Ara" només si continua: té data d'inici i cap de final. -->
+                  @if (entry.start && !entry.end) {
+                    <span class="block-cv__now">Ara</span>
                   }
-                  <div>
-                    <h3 class="block-cv__role">{{ entry.title }}</h3>
-                    <p class="block-cv__place">{{ entry.place }}</p>
-                  </div>
-                </div>
-                @if (entry.description) {
-                  <p class="block-cv__text">{{ entry.description }}</p>
-                }
-                @if (entry.tasks?.length) {
-                  <ul class="block-cv__tasks">
-                    @for (task of entry.tasks; track $index) {
-                      <li>{{ task }}</li>
-                    }
-                  </ul>
-                }
-                @if (entry.tags?.length) {
-                  <ul class="block-cv__chips" aria-label="Tecnologies">
-                    @for (tag of entry.tags; track tag) {
-                      <li class="block-cv__chip">{{ tag }}</li>
-                    }
-                  </ul>
-                }
-                @if (entry.url) {
-                  <a class="block-cv__link" [href]="entry.url" target="_blank" rel="noopener">
-                    {{ group.linkLabel ?? 'Visita la web' }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                  </a>
-                }
+                  {{ entry.period }}
+                </span>
               </div>
+              <p class="block-cv__place">{{ entry.place }}</p>
+
+              @if (entry.description) {
+                <p class="block-cv__text">{{ entry.description }}</p>
+              }
+              @if (entry.tasks?.length) {
+                <ul class="block-cv__tasks">
+                  @for (task of entry.tasks; track $index) {
+                    <li>{{ task }}</li>
+                  }
+                </ul>
+              }
+              @if (entry.tags?.length || entry.url) {
+                <p class="block-cv__foot">
+                  @if (entry.tags?.length) {
+                    <span class="block-cv__tags"><span class="visually-hidden">Tecnologies: </span>{{ entry.tags!.join(' · ') }}</span>
+                  }
+                  @if (entry.url) {
+                    <a class="block-cv__link" [href]="entry.url" target="_blank" rel="noopener">
+                      {{ group.linkLabel ?? 'Visita la web' }} ↗
+                    </a>
+                  }
+                </p>
+              }
             </li>
           }
         </ol>

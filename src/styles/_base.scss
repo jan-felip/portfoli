@@ -6,6 +6,27 @@
   box-sizing: border-box;
 }
 
+// Tocar al telèfon: el navegador pinta un rectangle blau que no respecta les puntes rodones.
+// El traiem i, als botons, en posem un de propi amb la mateixa forma (ombra interior =
+// segueix el border-radius i no tapa el fons ni el text).
+a,
+button,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+  button,
+  [role='button'],
+  .block-actions,
+  .block-panel__more,
+  .block-menu__item {
+    &:active {
+      box-shadow: inset 0 0 0 999px var(--tint-2);
+    }
+  }
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;

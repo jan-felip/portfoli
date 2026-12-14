@@ -170,7 +170,7 @@ const MONTH_PX = 9;
         <canvas #ruler class="tl-story__ruler"></canvas>
 
         <p class="tl-story__hint" [class.is-gone]="hintGone()">
-          <i class="bi bi-arrow-down"></i> Fes scroll
+          <i class="bi bi-arrow-down"></i> Segueix baixant
         </p>
       </div>
     </section>

@@ -275,8 +275,13 @@ export class TimelineStory {
   /** Llegeix el scroll i en treu "p": cada entrada té un tram, amb una estona quieta a cada punta. */
   private progress(): number {
     const n = this.items().length;
-    const r = this.root().nativeElement.getBoundingClientRect();
-    const run = r.height - innerHeight;
+    const root = this.root().nativeElement;
+    const r = root.getBoundingClientRect();
+    // Recorregut = alçada de la secció menys la de l'escenari (100svh, no canvia).
+    // No es fa servir innerHeight: al telèfon canvia quan la barra del navegador
+    // apareix o s'amaga, i això feia saltar les targetes.
+    const stage = (root.firstElementChild as HTMLElement | null)?.offsetHeight ?? innerHeight;
+    const run = r.height - stage;
     const raw = clamp(-r.top / Math.max(1, run)) * (n - 1);
     const i = Math.min(n - 2, Math.floor(raw));
     if (i < 0) return 0;

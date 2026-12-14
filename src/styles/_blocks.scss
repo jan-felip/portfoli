@@ -1509,9 +1509,15 @@
   gap: 8px;
   height: var(--strips-h);
 
+  // Telèfon: la persiana es posa vertical. Les franges són files plegades
+  // i la que toques es desplega cap avall (100cqw = amplada de la fila).
   @media (max-width: ($bp-md - 1)) {
+    --strips-row: 56px;
+    --strips-info: 186px;
+    --strips-shot: calc(100cqw * 0.625); // captura 16:10
     flex-direction: column;
     height: auto;
+    container-type: inline-size;
   }
 }
 
@@ -1534,6 +1540,17 @@
 
   @media (max-width: ($bp-md - 1)) {
     flex: none;
+    min-width: 0;
+    height: var(--strips-row);
+    cursor: pointer;
+    transition:
+      height 0.6s $ease-out,
+      border-color 0.4s ease;
+
+    &.is-active {
+      height: calc(var(--strips-shot) + var(--strips-info));
+      cursor: default;
+    }
   }
 }
 
@@ -1549,10 +1566,7 @@
   object-position: top center;
 
   @media (max-width: ($bp-md - 1)) {
-    position: static;
-    display: block;
-    height: auto;
-    aspect-ratio: 16 / 10;
+    height: var(--strips-shot);
   }
 }
 
@@ -1580,8 +1594,22 @@
     opacity: 0;
   }
 
+  // Fila plegada: número i nom en horitzontal.
   @media (max-width: ($bp-md - 1)) {
-    display: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    height: var(--strips-row);
+    padding: 0 18px;
+    background: color-mix(in srgb, #{$bg} 88%, transparent); // el nom es llegeix millor sobre la tira
+
+    .project-strips__name {
+      writing-mode: horizontal-tb;
+      rotate: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 17px;
+    }
   }
 }
 
@@ -1628,12 +1656,8 @@
   }
 
   @media (max-width: ($bp-md - 1)) {
-    position: static;
-    width: auto;
-    height: auto;
-    opacity: 1;
-    translate: none;
-    padding: 16px;
+    width: 100%;
+    padding: 14px 16px;
   }
 }
 
@@ -1663,8 +1687,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 
+  // Al telèfon, dues línies com a molt: la fila oberta té alçada fixa.
   @media (max-width: ($bp-md - 1)) {
+    display: -webkit-box;
     white-space: normal;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 }
 

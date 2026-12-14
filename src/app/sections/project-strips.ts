@@ -17,6 +17,7 @@ import { Project } from '../data/profile';
           class="project-strips__item"
           [class.is-active]="i === active()"
           (pointerenter)="active.set(i)"
+          (click)="active.set(i)"
           (focusin)="active.set(i)"
         >
           <!-- Foto de fons: sempre a mida de la franja oberta, la tancada només en mostra un tros. -->

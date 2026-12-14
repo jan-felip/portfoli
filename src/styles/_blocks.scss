@@ -35,6 +35,11 @@
   align-items: center;
   justify-self: start;
   border-radius: 8px;
+  // Al telèfon, tocar el logo no el pinta de blau ni el selecciona (fa l'ona).
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 // Logo dins la pàgina (SVG en línia): agafa l'accent del tema, taronja en fosc i blau en clar.

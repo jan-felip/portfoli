@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "cv:pdf": "ng build && node tools/cv-pdf.mjs"
   },
   "private": true,
   "packageManager": "npm@11.20.0",

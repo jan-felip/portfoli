@@ -1,0 +1,421 @@
+@use 'tokens' as *;
+
+// Currículum en A4 (app-cv-print-page) -----------------------------------------
+// Sempre en clar (és paper): text negre i el taronja del logo com a únic color.
+// Les línies imiten els rails de la web: dues verticals que fan de marc de dalt a baix
+// del full, i línies horitzontals dobles que el travessen de vora a vora entre parts.
+// Mides en mm/pt perquè el PDF surti exacte.
+$cv-ink: #111;
+$cv-soft: #444;
+$cv-muted: #777;
+$cv-line: #e2e2e2;
+$cv-accent: $accent-dark;
+$cv-rail: 12mm; // distància del rail a la vora del full
+$cv-pad: 17mm; // on comença el text (una mica per dins del rail)
+// Línies fines: Chrome arrodoneix qualsevol vora a 1 px com a mínim (0,26 mm), així que
+// totes les línies són caixes d'1 px encongides a la meitat (scale 0.5): 0,13 mm al PDF.
+@mixin cv-vline {
+  content: '';
+  position: absolute;
+  width: 1px;
+  background: $cv-line;
+  transform: scaleX(0.5);
+  pointer-events: none;
+}
+
+@mixin cv-hline {
+  content: '';
+  position: absolute;
+  height: 1px;
+  background: $cv-line;
+  transform: scaleY(0.5);
+  pointer-events: none;
+}
+
+// Sense marge de pàgina: els rails arriben a les vores. L'espai de dalt i de baix de
+// cada full el posa el padding del full, que es repeteix a cada pàgina (clone).
+@page {
+  size: A4;
+  margin: 0;
+}
+
+// La pàgina no porta capçalera ni peu de la web.
+html.is-cv-print {
+  background: #fff;
+  color-scheme: light;
+
+  .region-header,
+  .region-footer,
+  .skip-link {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+}
+
+.cv-print {
+  display: block;
+  padding: 24px 0;
+  background: #e9e9e9;
+
+  @media print {
+    padding: 0;
+    background: none;
+  }
+}
+
+.cv-print__sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  margin-inline: auto;
+  --cv-top: 16mm; // espai de dalt del full (la foto el travessa fins a la vora)
+  padding: var(--cv-top) $cv-pad 12mm;
+  color: $cv-ink;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  // Línia del mig (entre la columna de l'esquerra i el contingut). És el fons del full:
+  // amb "clone" es pinta sencer a cada pàgina, així creua la unió entre fulls. La
+  // capçalera i el peu, blancs, la tapen allà on no ha de sortir.
+  // Chrome no pinta fons de menys d'1 px: el fons fa 1 px i l'SVG en pinta la meitat (0,13 mm).
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 1' preserveAspectRatio='none'%3E%3Crect width='1' height='1' fill='%23e2e2e2'/%3E%3C/svg%3E")
+    calc(#{$cv-pad} + 52mm) 0 / 1px 100% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+
+  // Un rail vertical a cada costat, com a la web. En imprimir es fixen a la pàgina:
+  // surten a cada full sencer.
+  &::before,
+  &::after {
+    @include cv-vline;
+    top: 0;
+    bottom: 0;
+  }
+
+  &::before {
+    left: $cv-rail;
+  }
+
+  &::after {
+    right: $cv-rail;
+  }
+
+  @media print {
+    --cv-top: 14mm;
+    min-height: 0;
+    margin: 0;
+
+    &::before,
+    &::after {
+      position: fixed;
+    }
+  }
+}
+
+// Línia doble de vora a vora del full, com la separació entre regions de la web.
+// És una línia fina amb la seva còpia (box-shadow) a 2,2 mm; l'ombra també s'encongeix
+// a la meitat, per això el desplaçament és el doble (4,4 mm).
+%cv-rule {
+  @include cv-hline;
+  left: -$cv-pad;
+  right: -$cv-pad;
+}
+
+// ---- Capçalera ---------------------------------------------------------------
+.cv-print__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  position: relative;
+  gap: 6mm;
+  padding-bottom: 9mm;
+  padding-right: 34mm; // lloc de la foto
+  // Tapa la línia del mig (fons del full) des de dalt de tot del full fins a la línia doble.
+  // L'ombra no es pinta fora del fragment imprès; una franja blanca absoluta sí.
+  background: #fff;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--cv-top));
+    height: var(--cv-top);
+    left: 51mm;
+    width: 2mm;
+    background: #fff;
+  }
+
+  // Separació doble sota la capçalera, de vora a vora del full.
+  &::after {
+    @extend %cv-rule;
+    bottom: 0;
+    transform-origin: bottom;
+    box-shadow: 0 -4.4mm 0 $cv-line;
+  }
+}
+
+.cv-print__logo {
+  display: block;
+  width: 24mm;
+  height: auto;
+}
+
+.cv-print__mark {
+  fill: $cv-accent;
+}
+
+.cv-print__detail {
+  fill: #fff;
+}
+
+.cv-print__name {
+  font-size: 24pt;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+
+  span {
+    font-weight: 300;
+  }
+}
+
+.cv-print__role {
+  margin-top: 1.5mm;
+  font-size: 10.5pt;
+  color: $cv-soft;
+}
+
+// Foto de "Sobre mi", com a la web: una cel·la del marc a dalt a la dreta, des de la vora
+// de dalt del full fins a la línia doble, enganxada al rail i amb una línia a l'esquerra.
+.cv-print__photo {
+  position: absolute;
+  top: calc(-1 * var(--cv-top));
+  // Mides al píxel. Chrome arrodoneix les vores de les caixes a píxels sencers, però no
+  // els retalls (clip-path). Per això la caixa de la foto comparteix les vores amb les
+  // caixes de les línies (s'arrodoneixen igual) i el retall de la imatge s'atura just a
+  // la vora interior de cada línia. Cada línia és una caixa d'1 px encongida a la meitat
+  // des del centre: ocupa del 0,25 px al 0,75 px de la seva caixa.
+  right: -($cv-pad - $cv-rail); // mateixa vora que el rail
+  bottom: 0; // mateixa vora que la línia doble
+  aspect-ratio: 26 / 32;
+
+  img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    // Esquerra: després de la línia de la cel·la (0,75 px). Dreta: abans del rail (0,75 px).
+    // A baix: per sobre de la línia de dalt de la doble (2,2 mm + 0,5 px).
+    clip-path: inset(0 0.75px calc(2.2mm + 0.5px) 0.75px);
+  }
+
+  &::after {
+    @include cv-vline;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+  }
+}
+
+// Contacte a la columna esquerra, sota els idiomes. La línia de sobre va de punta a punta
+// de la columna: del rail de l'esquerra fins a la línia que la separa del contingut.
+.cv-print__contact-block {
+  position: relative;
+  padding-top: 5mm;
+
+  &::before {
+    @include cv-hline;
+    top: 0;
+    left: -($cv-pad - $cv-rail);
+    right: -6mm;
+    transform-origin: top;
+  }
+}
+
+.cv-print__contact {
+  display: grid;
+  gap: 0.6mm;
+  color: $cv-soft;
+  overflow-wrap: anywhere;
+}
+
+// ---- Cos: dues columnes --------------------------------------------------------
+// Blocs normals (columna esquerra flotant), no graella ni flex: en paper, quan una entrada
+// salta a la pàgina següent, el contingut creix amb ella i la línia del mig arriba al peu.
+.cv-print__body {
+  display: flow-root;
+  flex: 1;
+}
+
+// L'espai de dalt i de baix va dins de les columnes: així la línia del mig
+// toca la línia doble de la capçalera i la del peu.
+.cv-print__side,
+.cv-print__main {
+  padding-block: 7mm 8mm;
+}
+
+.cv-print__side {
+  display: grid;
+  float: left;
+  width: 52mm;
+  align-content: start;
+  position: relative;
+  gap: 6mm;
+  padding-right: 6mm;
+}
+
+.cv-print__label {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin-bottom: 2.5mm;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $cv-ink;
+
+  // Quadradet taronja davant de cada títol, com els diamants de la web.
+  &::before {
+    content: '';
+    width: 1.6mm;
+    height: 1.6mm;
+    background: $cv-accent;
+    rotate: 45deg;
+  }
+}
+
+.cv-print__about {
+  color: $cv-soft;
+
+  & + & {
+    margin-top: 2mm;
+  }
+}
+
+.cv-print__list {
+  color: $cv-soft;
+}
+
+// Línia entre la columna de l'esquerra i el contingut, a la vora esquerra del contingut.
+// Va de la línia doble de dalt fins a la del peu.
+.cv-print__main {
+  display: block;
+  position: relative;
+  margin-left: 52mm;
+  padding-left: 9mm;
+  // És un fons (no una caixa a part): el fons segueix la columna a la segona pàgina
+  // fins al peu; una caixa posicionada es quedava curta quan una entrada saltava de full.
+
+
+}
+
+.cv-print__group + .cv-print__group {
+  margin-top: 7mm;
+}
+
+.cv-print__group > .cv-print__label {
+  margin-bottom: 4mm;
+}
+
+.cv-print__entry {
+  break-inside: avoid;
+
+  & + & {
+    margin-top: 4mm;
+  }
+}
+
+.cv-print__entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  span {
+    flex: none;
+    font-size: 8.5pt;
+    font-variant-numeric: tabular-nums;
+    color: $cv-muted;
+  }
+}
+
+.cv-print__place {
+  color: $cv-soft;
+}
+
+.cv-print__text {
+  margin-top: 1mm;
+  color: $cv-soft;
+}
+
+.cv-print__tasks {
+  display: grid;
+  gap: 0.6mm;
+  margin-top: 1.5mm;
+
+  li {
+    position: relative;
+    padding-left: 3.5mm;
+    color: $cv-soft;
+
+    &::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: $cv-muted;
+    }
+  }
+}
+
+.cv-print__tags {
+  margin-top: 1.2mm;
+  font-size: 8pt;
+  color: $cv-muted;
+}
+
+.cv-print__foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6mm; // la línia doble ocupa 2,2 mm
+  font-size: 7.5pt;
+  color: $cv-muted;
+  break-inside: avoid;
+  // Tapa la línia del mig (fons del full) del peu cap avall.
+  background: #fff;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    height: 12mm; // marge de baix del full
+    left: 51mm;
+    width: 2mm;
+    background: #fff;
+  }
+
+  // Separació doble sobre el peu, de vora a vora del full.
+  &::before {
+    @extend %cv-rule;
+    top: 0;
+    transform-origin: top;
+    box-shadow: 0 4.4mm 0 $cv-line;
+  }
+}

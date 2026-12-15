@@ -21,5 +21,11 @@ export const routes: Routes = [
     title: 'Sobre mi · Jan Felip',
     loadComponent: () => import('./pages/about-page').then((m) => m.AboutPage),
   },
+  {
+    // Font del PDF del currículum (npm run cv:pdf). No surt al menú.
+    path: 'cv-pdf',
+    title: 'Currículum · Jan Felip',
+    loadComponent: () => import('./pages/cv-print-page').then((m) => m.CvPrintPage),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -314,10 +314,13 @@ export const CERTIFICATIONS: CvEntry[] = [
 export const LANGUAGES: string[] = ['Català', 'Castellà', 'Anglès'];
 
 /**
- * Webs de l'empresa on has col·laborat. Ordena-les de més a menys feina teva.
+ * Webs de l'empresa on has col·laborat. Surten per ordre alfabètic del títol,
+ * en qualsevol ordre que s'escriguin aquí.
  * involvement: 3 = principal, 2 = parcial, 1 = puntual.
  */
-export const COLLABORATIONS: Project[] = [
+const byTitle = (a: Project, b: Project) => a.title.localeCompare(b.title, 'ca');
+
+export const COLLABORATIONS: Project[] = ([
   {
     title: 'Redisseny 2026',
     description: 'Institut Municipal d’Hisenda de Barcelona',
@@ -374,7 +377,7 @@ export const COLLABORATIONS: Project[] = [
     role: 'Ajustos puntuals de codi i canvis de contingut',
     involvement: 1,
   },
-];
+] satisfies Project[]).sort(byTitle);
 
 export const PROJECTS: Project[] = [
   {

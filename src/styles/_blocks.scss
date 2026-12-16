@@ -1430,8 +1430,10 @@
   background: color-mix(in srgb, #{$bg} 72%, transparent);
   transition: opacity 0.35s ease;
 
+  // Invisible però encara a sobre: sense això tapa la fitxa i no es pot clicar l'enllaç.
   .is-active & {
     opacity: 0;
+    pointer-events: none;
   }
 
   // Fila plegada: número i nom en horitzontal.

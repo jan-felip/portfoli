@@ -9,7 +9,8 @@ import { Project } from '../data/profile';
  */
 @Component({
   selector: 'app-project-strips',
-  host: { class: 'project-strips' },
+  // El nombre de franges fa falta per saber l'amplada de la franja oberta (fitxa).
+  host: { class: 'project-strips', '[style.--strips-n]': 'items().length' },
   template: `
     <ul class="project-strips__row">
       @for (p of items(); track p.title; let i = $index) {
@@ -40,6 +41,9 @@ import { Project } from '../data/profile';
               <span class="project-strips__year">{{ p.year }}</span>
             </div>
             <p class="project-strips__text">{{ p.description }}</p>
+            @if (p.role) {
+              <p class="project-strips__role">{{ p.role }}</p>
+            }
             <div class="project-strips__foot">
               <ul class="project-strips__tags" aria-label="Tecnologies">
                 @for (tag of p.tags; track tag) {
